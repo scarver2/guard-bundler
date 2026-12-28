@@ -13,7 +13,7 @@ jobs:
       matrix:
         include:
           - ruby: '2.7.7'
-            bundler: '2.1.4'
+            bundler: '2.4.22'
             runner: ubuntu-22.04
           - ruby: '4.1.0'
             bundler: '4.1.4'
@@ -32,19 +32,19 @@ jobs:
       - name: Verify the Ruby and Bundler versions
         run: |
           ruby -e 'abort RUBY_DESCRIPTION unless RUBY_VERSION == ENV.fetch("EXPECTED_RUBY") && RUBY_PATCHLEVEL >= 0'
-          test "$(bundle --version)" = "Bundler version $BUNDLE_VERSION"
+          ruby -e 'gem "bundler", ENV.fetch("BUNDLE_VERSION"); require "bundler"; abort Bundler::VERSION unless Bundler::VERSION == ENV.fetch("BUNDLE_VERSION")'
       - name: Resolve and record RubyGems checksums
         if: matrix.ruby == '4.1.0'
-        run: bundle lock --add-checksums
+        run: bundle "_${BUNDLE_VERSION}_" lock --add-checksums
       - name: Install the checksummed bundle
         if: matrix.ruby == '4.1.0'
         env:
           BUNDLE_FROZEN: "true"
-        run: bundle install
+        run: bundle "_${BUNDLE_VERSION}_" install
       - name: Install the legacy bundle
         if: matrix.ruby == '2.7.7'
-        run: bundle install
+        run: bundle "_${BUNDLE_VERSION}_" install
       - name: Run the full Rake suite
         env:
           BUNDLE_FROZEN: "true"
-        run: bundle exec rake
+        run: bundle "_${BUNDLE_VERSION}_" exec rake
