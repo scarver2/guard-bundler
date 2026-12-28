@@ -4,8 +4,9 @@
 
 Bundler guard allows to automatically & intelligently install/update bundle when needed.
 
-* Compatible with Bundler 2.1.x
-* Tested against the latest Ruby 2.7.x, 3.0.x, 3.1.x & 3.2.x. See [`.travis-ci.yml`](https://github.com/guard/guard-bundler/blob/master/.travis.yml) for the exact versions.
+## Compatibility
+
+The gemspec requires Ruby 2.4.9 or newer and Bundler 2.1 or newer, below 5. The [pull-request workflow](.github/workflows/ruby-4-1.yml) runs the full test suite on Ruby 2.7.7 with Bundler 2.4.22 and on Ruby 4.1.0 with Bundler 4.1.4. The historical [Travis matrix](.travis.yml) covers Ruby 2.7, 3.0, 3.1 and 3.2.
 
 ## Install
 

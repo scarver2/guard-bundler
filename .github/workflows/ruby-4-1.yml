@@ -1,0 +1,50 @@
+name: Ruby 4.1 qualification
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    name: Ruby ${{ matrix.ruby }} / Bundler ${{ matrix.bundler }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ruby: '2.7.7'
+            bundler: '2.4.22'
+            runner: ubuntu-22.04
+          - ruby: '4.1.0'
+            bundler: '4.1.4'
+            runner: ubuntu-latest
+    env:
+      EXPECTED_RUBY: ${{ matrix.ruby }}
+      BUNDLE_VERSION: ${{ matrix.bundler }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler: ${{ matrix.bundler }}
+      - name: Verify the Ruby and Bundler versions
+        run: |
+          ruby -e 'abort RUBY_DESCRIPTION unless RUBY_VERSION == ENV.fetch("EXPECTED_RUBY") && RUBY_PATCHLEVEL >= 0'
+          ruby -e 'gem "bundler", ENV.fetch("BUNDLE_VERSION"); require "bundler"; abort Bundler::VERSION unless Bundler::VERSION == ENV.fetch("BUNDLE_VERSION")'
+      - name: Resolve and record RubyGems checksums
+        if: matrix.ruby == '4.1.0'
+        run: bundle "_${BUNDLE_VERSION}_" lock --add-checksums
+      - name: Install the checksummed bundle
+        if: matrix.ruby == '4.1.0'
+        env:
+          BUNDLE_FROZEN: "true"
+        run: bundle "_${BUNDLE_VERSION}_" install
+      - name: Install the legacy bundle
+        if: matrix.ruby == '2.7.7'
+        run: bundle "_${BUNDLE_VERSION}_" install
+      - name: Run the full Rake suite
+        env:
+          BUNDLE_FROZEN: "true"
+        run: bundle "_${BUNDLE_VERSION}_" exec rake
